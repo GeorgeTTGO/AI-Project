@@ -1,0 +1,5 @@
+硅基流动国模最全，OpenRouter适合国外的，价格上差不多，都是api平台
+
+https://www.siliconflow.cn/pricing
+
+https://openrouter.ai/models?input_modalities=text&output_modalities=text

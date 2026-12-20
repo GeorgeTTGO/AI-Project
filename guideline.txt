@@ -1,0 +1,12 @@
+建议章节结构（软性指南）
+Introduction（引言）：明确说明问题、重要性及具体贡献。
+
+Related Work（相关工作）：简要梳理并定位已有文献。
+
+Methodology（方法）：说明技术方案，强烈建议加入架构图或流程图。
+
+Experiments & Results（实验与结果）：核心部分，需包含详细的定量结果（表格）、消融实验（ablation study）以及定性结果（可视化）。
+
+Conclusion（结论）：总结成果与未来局限性。
+
+AI Usage Declaration（AI 使用声明）

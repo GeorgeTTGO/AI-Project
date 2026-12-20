@@ -1,0 +1,9 @@
+LLM-as-a-Judge Calibration: Reducing Position and Length Bias Harness / automatic evaluation
+Research goal: Study whether a judging protocol can bring model judgments closer to human standards and reduce
+changes caused by candidate order and irrelevant elaboration. The scope is limited to factual short-answer QA and
+answers with clear constraints. Baselines: B0 scores each answer separately and then compares the scores; B1
+performs one direct pairwise comparison. Improvement direction: Judge twice with the A/B order swapped, map
+both judgments back to the original candidates, and aggregate; when they disagree, output a tie or add one
+judgment based on a fact checklist. Data and metrics: 80 answer pairs (20 dev, 60 test), independently labeled by
+two team members. Report agreement with human labels, the confusion matrix, the judgment flip rate after order
+swapping, the change rate caused by irrelevant elaboration, the tie rate, and average call cost.
