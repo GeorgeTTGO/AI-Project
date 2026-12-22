@@ -1,0 +1,4 @@
+{
+  "router": {"url":"https://openrouter.ai/api/v1/chat/completions","key_env":"OPENROUTER_API_KEY","model":"REPLACE_ME"},
+  "silicon": {"url":"https://api.siliconflow.cn/v1/chat/completions","key_env":"SILICONFLOW_API_KEY","model":"REPLACE_ME"}
+}

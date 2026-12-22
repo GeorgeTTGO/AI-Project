@@ -1,0 +1,9 @@
+__pycache__/
+runs/
+labels/
+.env
+models.json
+
+formal_results/
+selection_80_reviews.xlsx
+teamo-models.txt
