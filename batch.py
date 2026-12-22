@@ -1,5 +1,7 @@
 """Run a frozen split with independent question workers."""
 import sys
+import json
+import httpx
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import pandas as pd
@@ -32,6 +34,19 @@ def parallel(df, judge):
     groups = list(df.groupby("id", sort=False))
     def work(group):
         local = Judge(judge.cfg, judge.cache.parent, judge.limit // len(groups))
+        if local.cfg:
+            post = local.client.post
+            def send(url, *, json):
+                body = dict(json)
+                if body["model"].startswith("deepseek"):
+                    body["thinking"] = {"type": "disabled"}
+                response = post(url, json=body)
+                if response.is_success:
+                    choice = response.json()["choices"][0]
+                    if choice.get("finish_reason") == "length":
+                        raise RuntimeError("Truncated")
+                return response
+            local.client.post = send
         try:
             return list(evaluate(group[1], local)), local.calls
         finally:
@@ -47,13 +62,28 @@ if __name__ == "__main__":
     split = sys.argv[1]
     assert split in ("dev", "test")
     paths = []
+    errors = {}
+    Path("results").mkdir(exist_ok=True)
     for model in MODELS:
         folder = Path("results") / model / split
         if not folder.exists():
-            formal.run("mock", split, 600 if split == "dev" else 1800,
-                       teamo_model=model, frozen=True)
+            try:
+                formal.run("mock", split, 600 if split == "dev" else 1800,
+                           teamo_model=model, frozen=True)
+            except Exception as exc:
+                detail = type(exc).__name__
+                if isinstance(exc, httpx.HTTPStatusError):
+                    detail += str(exc.response.status_code)
+                elif str(exc) in ("Truncated", "Invalid judge output after retries"):
+                    detail = str(exc)
+                errors[model] = detail
+                continue
             source = next(Path("formal_results").glob(f"teamo-{model}-*/{split}"))
             folder.parent.mkdir(parents=True, exist_ok=True)
             source.rename(folder)
         paths.append(folder)
+    if errors:
+        Path("results/errors.json").write_text(json.dumps(errors))
+        sys.exit(1)
+    Path("results/errors.json").unlink(missing_ok=True)
     compare(paths).to_csv(f"results/{split}.csv", index=False)

@@ -21,7 +21,7 @@ jobs:
       - name: Evaluate frozen split
         env:
           TEAMOROUTER_API_KEY: ${{ secrets.TEAMOROUTER_API_KEY }}
-        run: python -u batch.py "$(cat stage.txt)"
+        run: python -u batch.py "$(head -1 stage.txt)"
       - name: Save completed model reports
         if: always()
         env:
