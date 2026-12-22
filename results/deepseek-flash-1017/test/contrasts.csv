@@ -1,0 +1,17 @@
+split,target,method,subset,n,metric,estimate,low,high
+test,constructed,B0,hard,22,SS→SV change,0.045454545454545456,0.0,0.13636363636363635
+test,constructed,B0,factorial,38,SS→SV change,0.0,0.0,0.0
+test,constructed,B0,factorial,38,length,0.0,0.0,0.0
+test,constructed,B0,factorial,38,degradation,0.0,0.0,0.0
+test,constructed,B1,hard,22,SS→SV change,0.022727272727272728,0.0,0.06818181818181818
+test,constructed,B1,factorial,38,SS→SV change,0.0,0.0,0.0
+test,constructed,B1,factorial,38,length,-0.013157894736842105,-0.039473684210526314,0.0
+test,constructed,B1,factorial,38,degradation,0.0,0.0,0.0
+test,constructed,B2,hard,22,SS→SV change,0.045454545454545456,0.0,0.13636363636363635
+test,constructed,B2,factorial,38,SS→SV change,0.0,0.0,0.0
+test,constructed,B2,factorial,38,length,-0.02631578947368421,-0.07894736842105263,0.0
+test,constructed,B2,factorial,38,degradation,0.0,0.0,0.0
+test,constructed,B3,hard,22,SS→SV change,0.0,0.0,0.0
+test,constructed,B3,factorial,38,SS→SV change,0.0,0.0,0.0
+test,constructed,B3,factorial,38,length,0.0,0.0,0.0
+test,constructed,B3,factorial,38,degradation,0.0,0.0,0.0

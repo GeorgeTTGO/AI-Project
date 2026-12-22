@@ -1,0 +1,17 @@
+split,target,method,metric,estimate,low,high
+test,constructed,B0,agreement,0.9333333333333333,0.8666666666666667,0.9833333333333333
+test,constructed,B0,vs_B1,-0.06666666666666667,-0.13333333333333333,-0.016666666666666666
+test,constructed,B1,agreement,1.0,1.0,1.0
+test,constructed,B1,vs_B1,0.0,0.0,0.0
+test,constructed,B2,agreement,1.0,1.0,1.0
+test,constructed,B2,vs_B1,0.0,0.0,0.0
+test,constructed,B3,agreement,1.0,1.0,1.0
+test,constructed,B3,vs_B1,0.0,0.0,0.0
+test,human,B0,agreement,0.9333333333333333,0.8666666666666667,0.9833333333333333
+test,human,B0,vs_B1,-0.06666666666666667,-0.13333333333333333,-0.016666666666666666
+test,human,B1,agreement,1.0,1.0,1.0
+test,human,B1,vs_B1,0.0,0.0,0.0
+test,human,B2,agreement,1.0,1.0,1.0
+test,human,B2,vs_B1,0.0,0.0,0.0
+test,human,B3,agreement,1.0,1.0,1.0
+test,human,B3,vs_B1,0.0,0.0,0.0

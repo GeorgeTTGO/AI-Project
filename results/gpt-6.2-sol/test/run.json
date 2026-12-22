@@ -1,0 +1,17 @@
+{
+  "sha256": {
+    "reviewed.csv": "95cf775295609ceb703d1315727ac5c2fe6018ffbfea0e980fffb97874c279e6",
+    "selection_200_filled.xlsx": "ade2ed654d6cd693f97bad558f9e12ec2fd4fdc01640c5c3bebbfdb52c68d5fd",
+    "formal.py": "54fccce1e153084489f644af838832ce73849c98c7dcd298f9a0cea06dab4474",
+    "run.py": "3692cfb17f02a5cdc7398aae2271e6d618ad9580ef4d5ff8738ad83bf06e0664",
+    "experiment.py": "4609de25abea55a186baaa56d2de1a1a39fe16bf5db3ca1afd9de7b4c298cf57"
+  },
+  "labels": "95cf775295609ceb703d1315727ac5c2fe6018ffbfea0e980fffb97874c279e6",
+  "model": {
+    "url": "https://api.teamorouter.com/v1/chat/completions",
+    "key_env": "TEAMOROUTER_API_KEY",
+    "model": "gpt-6.2-sol"
+  },
+  "new_attempts": 550,
+  "unique_requests": 610
+}
