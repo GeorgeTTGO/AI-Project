@@ -1,0 +1,43 @@
+name: Check TeamoRouter catalog
+on:
+  push:
+    branches: [judge-results]
+    paths: [.github/workflows/catalog.yml]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check available model IDs
+        env:
+          TEAMOROUTER_API_KEY: ${{ secrets.TEAMOROUTER_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, re, json, http.client, pathlib
+          key = os.environ["TEAMOROUTER_API_KEY"].strip()
+          if not key:
+              raise SystemExit("Missing repository secret")
+          api = http.client.HTTPSConnection("api.teamorouter.com", timeout=25)
+          api.request("GET", "/v1/models", headers={"Authorization": "Bearer " + key})
+          response = api.getresponse()
+          print("HTTP", response.status)
+          if response.status != 200:
+              raise SystemExit(1)
+          ids = sorted({m["id"] for m in json.load(response)["data"]
+                        if re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}", m["id"])
+                        and key not in m["id"] and not m["id"].startswith("sk-")})
+          if not ids:
+              raise SystemExit("Empty catalog")
+          pathlib.Path("available-models.txt").write_text("\n".join(ids)+"\n")
+          print(len(ids), "models")
+          PY
+      - name: Save model IDs
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add available-models.txt
+          git diff --cached --quiet || git commit -m 'Record available TeamoRouter IDs'
+          git push origin HEAD:judge-results
