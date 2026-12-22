@@ -1,0 +1,11 @@
+split,method,n,hits,ties
+dev,contains,20,16,4
+dev,exact,20,20,0
+dev,longer,20,1,4
+dev,shorter,20,15,4
+dev,value_rules,20,20,0
+test,contains,60,51,9
+test,exact,60,60,0
+test,longer,60,8,12
+test,shorter,60,40,12
+test,value_rules,60,60,0

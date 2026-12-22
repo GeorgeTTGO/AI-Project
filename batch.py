@@ -1,4 +1,5 @@
 """Run a frozen split with independent question workers."""
+
 from pacing import send_paced
 import sys
 import json
@@ -25,14 +26,21 @@ def frozen():
             d[col] = d[col].map(formal.clean)
         if item.expected == "B":
             d[["a", "b"]] = d[["b", "a"]].to_numpy()
-        rows.append(d.assign(split=item.split, review_id=item.review_id,
-                             primary=d.condition.eq(item.condition), expected=item.expected))
+        rows.append(
+            d.assign(
+                split=item.split,
+                review_id=item.review_id,
+                primary=d.condition.eq(item.condition),
+                expected=item.expected,
+            )
+        )
     return pd.concat(rows, ignore_index=True), votes
 
 
 def parallel(df, judge):
     # 同一题的变体共用缓存，不同题并发执行
     groups = list(df.groupby("id", sort=False))
+
     def work(group):
         local = Judge(judge.cfg, judge.cache.parent, judge.limit // len(groups))
         if local.cfg:
@@ -45,12 +53,17 @@ def parallel(df, judge):
                     (local.cache / (item["key"] + ".json")).write_text(json.dumps(item))
             ask = local.ask
             records = {}
+
             def remember(*args):
                 result = ask(*args)
-                records[result["key"]] = {k:v for k,v in result.items() if k != "request"}
+                records[result["key"]] = {
+                    k: v for k, v in result.items() if k != "request"
+                }
                 return result
+
             local.ask = remember
             post = local.client.post
+
             def send(url, *, json):
                 body = dict(json)
                 if body["model"].startswith("deepseek"):
@@ -61,6 +74,7 @@ def parallel(df, judge):
                     if choice.get("finish_reason") == "length":
                         raise httpx.ReadError("Truncated")
                 return response
+
             local.client.post = send
         try:
             return list(evaluate(group[1], local)), local.calls
@@ -69,6 +83,7 @@ def parallel(df, judge):
                 if records:
                     saved.write_text(json.dumps(list(records.values())))
                 local.client.close()
+
     with ThreadPoolExecutor(3) as pool:
         for rows, calls in pool.map(work, groups):
             judge.calls += calls
@@ -81,12 +96,18 @@ if __name__ == "__main__":
     paths = []
     errors = {}
     Path("results").mkdir(exist_ok=True)
+
     def run_model(model):
         folder = Path("results") / model / split
         if not folder.exists():
             try:
-                formal.run("mock", split, 600 if split == "dev" else 1800,
-                           teamo_model=model, frozen=True)
+                formal.run(
+                    "mock",
+                    split,
+                    600 if split == "dev" else 1800,
+                    teamo_model=model,
+                    frozen=True,
+                )
             except Exception as exc:
                 detail = type(exc).__name__
                 if isinstance(exc, httpx.HTTPStatusError):
@@ -102,12 +123,21 @@ if __name__ == "__main__":
             for f in (source.parent / "cache").glob("*.json"):
                 item = json.loads(f.read_text())
                 u = item["usage"]
-                logs.append(dict(key=item["key"], prompt=u.get("prompt_tokens"),
-                                 completion=u.get("completion_tokens"), **item["output"]))
-            pd.DataFrame(logs).sort_values("key").to_csv(folder / "outputs.csv", index=False)
+                logs.append(
+                    dict(
+                        key=item["key"],
+                        prompt=u.get("prompt_tokens"),
+                        completion=u.get("completion_tokens"),
+                        **item["output"],
+                    )
+                )
+            pd.DataFrame(logs).sort_values("key").to_csv(
+                folder / "outputs.csv", index=False
+            )
             for f in (Path("results") / "checkpoint" / model).glob("*.json"):
                 f.unlink()
         return folder
+
     with ThreadPoolExecutor(3) as pool:
         # 分组顺序不影响题目顺序
         paths = list(pool.map(run_model, MODELS))

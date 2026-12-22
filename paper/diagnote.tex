@@ -1,0 +1,8 @@
+Factual questions were especially sensitive. DeepSeek and Qwen each matched 47 of 60 factual order judgments without the reference (78.33\%). The corresponding paired 95\% intervals for the overall drop were 7.50--21.67 and 4.17--18.33 percentage points. The ablation changes both evidence and prompt wording. It cannot separate memorized knowledge from lexical matching.
+
+\heading{Where the reference matters most}
+The required keyword or output structure can sometimes reveal the intended winner without factual knowledge. On the eight keyword questions every model still agreed in both orders without a reference. By contrast, factual pairs often require distinguishing two plausible names, dates or counts. GPT matched 57 of 60 factual order judgments, Claude 56, and the other two models 47 each. The repeated and identical-answer controls with the reference were stable throughout. They test a much easier regime than comparisons with uncertain facts.
+\begin{center}
+\includegraphics[width=.88\linewidth]{subgroups.pdf}
+\end{center}
+\captionline{Figure 2. Reference-free B1 disagreement by task. Missing bars denote zero errors. Subgroups contain 30 factual, eight keyword, 13 JSON and nine word-limit questions.}

@@ -1,0 +1,15 @@
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Dev & Test & Input & Output & Rates & Test \$ \\
+\midrule
+GPT & 210 & 610 & 131,075 & 6,014 & 0.32/1.6 & 0.0516 \\
+DeepSeek & 218 & 614 & 130,832 & 3,775 & 0.255/1.02 & 0.0372 \\
+Qwen & 210 & 610 & 159,259 & 67,561 & 0.0572/0.1929 & 0.0221 \\
+Claude & 210 & 610 & 222,163 & 97,797 & 0.572/2.86 & 0.4068 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\captionline{Table 7. Dev and Test count distinct saved core calls. Token totals and estimates are for Test only. Rates are listed USD per million input/output tokens. Probes and failed attempts are excluded.}
+\input{accountnote}

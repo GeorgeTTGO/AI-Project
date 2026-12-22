@@ -8,3 +8,8 @@ formal_results/
 selection_80_reviews.xlsx
 teamo-models.txt
 catalog.txt
+.venv/
+paper/*.log
+paper/*.out
+paper/*.aux
+.ipynb_checkpoints/

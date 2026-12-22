@@ -24,8 +24,10 @@ class FrozenTests(unittest.TestCase):
 
     def test_split(self):
         self.assertEqual(self.d.question.nunique(), 80)
-        self.assertEqual(self.d.groupby("split").size().to_dict(), {"dev":68,"test":196})
-        self.assertEqual(self.d.groupby("id").primary.sum().tolist(), [1]*80)
+        self.assertEqual(
+            self.d.groupby("split").size().to_dict(), {"dev": 68, "test": 196}
+        )
+        self.assertEqual(self.d.groupby("id").primary.sum().tolist(), [1] * 80)
         self.assertTrue(self.v.index.is_unique)
         self.assertEqual(self.d.groupby("id").split.nunique().max(), 1)
 
@@ -36,12 +38,14 @@ class FrozenTests(unittest.TestCase):
             for probe in PROBES:
                 body = payload(model, row, probe)
                 fields[probe] = json.loads(body["messages"][1]["content"])
-                expected = {"question","constraint","candidates"}
+                expected = {"question", "constraint", "candidates"}
                 if not probe.startswith("blind"):
                     expected.add("reference")
                 self.assertEqual(set(fields[probe]), expected)
-            self.assertEqual(fields["blind_ab"]["candidates"], fields["blind_ba"]["candidates"][::-1])
-            self.assertEqual(fields["identical"]["candidates"], [row.reference]*2)
+            self.assertEqual(
+                fields["blind_ab"]["candidates"], fields["blind_ba"]["candidates"][::-1]
+            )
+            self.assertEqual(fields["identical"]["candidates"], [row.reference] * 2)
 
     @patch.dict("os.environ", {"TEAMOROUTER_API_KEY": "dummy"})
     def test_replay(self):
@@ -49,8 +53,12 @@ class FrozenTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             judge = Judge(config(MODELS[0], verify=False), Path(tmp), 1)
             with patch.object(judge.client, "post") as post:
-                post.return_value.json.return_value = dict(choices=[{"message":{"content":'{"winner":"1"}'}}])
+                post.return_value.json.return_value = dict(
+                    choices=[{"message": {"content": '{"winner":"1"}'}}]
+                )
                 post.return_value.status_code = 200
                 judge.ask(row, "pair", row.a, row.b)
-                self.assertEqual(post.call_args.kwargs["json"], payload(MODELS[0], row, "repeat"))
+                self.assertEqual(
+                    post.call_args.kwargs["json"], payload(MODELS[0], row, "repeat")
+                )
             judge.client.close()

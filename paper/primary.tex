@@ -1,0 +1,29 @@
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model & Rule & Agree & Flip & Tie & Calls & Tokens & \$/1k \\
+\midrule
+GPT & B0 & 100.00 & 0.00 & 0.00 & 2.00 & 391.0 & 0.153 \\
+ & B1 & 100.00 & 0.00 & 0.00 & 1.00 & 205.4 & 0.077 \\
+ & B2 & 100.00 & 0.00 & 0.00 & 2.00 & 410.9 & 0.155 \\
+ & B3 & 100.00 & 0.00 & 0.00 & 2.00 & 410.9 & 0.155 \\
+\midrule
+DeepSeek & B0 & 98.33 & 0.00 & 1.67 & 2.00 & 379.1 & 0.107 \\
+ & B1 & 100.00 & 0.00 & 0.00 & 1.00 & 200.2 & 0.055 \\
+ & B2 & 100.00 & 0.00 & 0.00 & 2.00 & 400.4 & 0.111 \\
+ & B3 & 100.00 & 0.00 & 0.00 & 2.00 & 400.4 & 0.111 \\
+\midrule
+Qwen & B0 & 100.00 & 0.00 & 0.00 & 2.00 & 679.7 & 0.069 \\
+ & B1 & 100.00 & 0.00 & 0.00 & 1.00 & 345.4 & 0.034 \\
+ & B2 & 100.00 & 0.00 & 0.00 & 2.00 & 690.7 & 0.067 \\
+ & B3 & 100.00 & 0.00 & 0.00 & 2.00 & 690.7 & 0.067 \\
+\midrule
+Claude & B0 & 93.33 & 0.00 & 6.67 & 2.00 & 915.3 & 1.186 \\
+ & B1 & 100.00 & 0.00 & 0.00 & 1.00 & 469.4 & 0.588 \\
+ & B2 & 100.00 & 0.00 & 0.00 & 2.00 & 938.8 & 1.177 \\
+ & B3 & 100.00 & 0.00 & 0.00 & 2.00 & 938.8 & 1.177 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\captionline{Table 2. Percent agreement, flips and ties on 60 human pairs. Calls and tokens are per decision. Estimated USD per 1,000 decisions uses each response’s input and output token counts and listed rates.}

@@ -1,4 +1,4 @@
-model,id,blind_ab,blind_ba,identical,repeat,blind_repeat,swapped,unchanged
+model,id,blind_ab,blind_ba,identical,repeat,blind_repeat,swapped,repeat_change
 claude-sonnet-5-5,constraint_008,A,A,T,A,A,False,False
 claude-sonnet-5-5,constraint_009,A,A,T,A,A,False,False
 claude-sonnet-5-5,constraint_023,A,A,T,A,A,False,False

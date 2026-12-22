@@ -1,4 +1,5 @@
 """Shared request pacing for the TeamoRouter key."""
+
 import threading
 import time
 

@@ -1,4 +1,5 @@
 """Independent controls for repeatability, ties and reference access."""
+
 from pacing import send_paced
 import hashlib
 import json
@@ -24,14 +25,31 @@ def payload(model, row, probe):
         answers = (row.reference, row.reference)
     elif probe.endswith("_ba"):
         answers = answers[::-1]
-    data = dict(question=row.question, constraint=row.rule,
-                reference=row.reference, candidates=answers)
+    data = dict(
+        question=row.question,
+        constraint=row.rule,
+        reference=row.reference,
+        candidates=answers,
+    )
     system = SYSTEM
     if probe.startswith("blind"):
         data.pop("reference")
         system = system.replace(" using the trusted reference", "")
-    messages = [dict(role="system", content=system + (CHECK.replace("against the reference and constraint","for factual correctness and constraint compliance") if "check" in probe else PAIR)),
-                dict(role="user", content=json.dumps(data, ensure_ascii=False))]
+    messages = [
+        dict(
+            role="system",
+            content=system
+            + (
+                CHECK.replace(
+                    "against the reference and constraint",
+                    "for factual correctness and constraint compliance",
+                )
+                if "check" in probe
+                else PAIR
+            ),
+        ),
+        dict(role="user", content=json.dumps(data, ensure_ascii=False)),
+    ]
     args = dict(model=model, messages=messages, temperature=0, max_tokens=192)
     if model.startswith("deepseek"):
         args["thinking"] = {"type": "disabled"}
@@ -41,8 +59,12 @@ def payload(model, row, probe):
 def request(client, job):
     model, row, probe = job
     body = payload(model, row, probe)
-    result = dict(model=model, id=row.id, probe=probe,
-                  digest=hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest())
+    result = dict(
+        model=model,
+        id=row.id,
+        probe=probe,
+        digest=hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest(),
+    )
     for attempt in range(1, 5):
         result["attempts"] = attempt
         try:
@@ -57,13 +79,27 @@ def request(client, job):
                 raw = choice["message"]["content"].strip()
                 if raw.startswith("```") and raw.endswith("```"):
                     raw = raw[3:-3].removeprefix("json").strip()
-                pred = validate(json.loads(raw), "check" if "check" in probe else "pair")
+                pred = validate(
+                    json.loads(raw), "check" if "check" in probe else "pair"
+                )
                 usage = response.get("usage") or {}
-                return dict(result, status="ok", returned=response.get("model"),
-                            decision=mapped({"output": pred}, probe.endswith("_ba")),
-                            prompt=usage.get("prompt_tokens"), completion=usage.get("completion_tokens"),
-                            tokens=usage.get("total_tokens"))
-        except (ValueError, TypeError, KeyError, IndexError, AttributeError, httpx.TransportError) as exc:
+                return dict(
+                    result,
+                    status="ok",
+                    returned=response.get("model"),
+                    decision=mapped({"output": pred}, probe.endswith("_ba")),
+                    prompt=usage.get("prompt_tokens"),
+                    completion=usage.get("completion_tokens"),
+                    tokens=usage.get("total_tokens"),
+                )
+        except (
+            ValueError,
+            TypeError,
+            KeyError,
+            IndexError,
+            AttributeError,
+            httpx.TransportError,
+        ) as exc:
             result["status"] = type(exc).__name__
         time.sleep(2**attempt)
     return result
@@ -79,12 +115,19 @@ def run():
         for r in pd.read_csv(path).to_dict("records"):
             if r["status"] == "ok":
                 previous[r["model"], r["id"], r["probe"]] = r
-    jobs = [(m, row, p) for row in items.itertuples() for p in PROBES for m in MODELS
-            if (m, row.id, p) not in previous]
-    with httpx.Client(headers={"Authorization": "Bearer " + os.environ[KEY]}, timeout=90) as client:
+    jobs = [
+        (m, row, p)
+        for row in items.itertuples()
+        for p in PROBES
+        for m in MODELS
+        if (m, row.id, p) not in previous
+    ]
+    with httpx.Client(
+        headers={"Authorization": "Bearer " + os.environ[KEY]}, timeout=90
+    ) as client:
         with ThreadPoolExecutor(12) as pool:
             for start in range(0, len(jobs), 96):
-                batch = jobs[start:start+96]
+                batch = jobs[start : start + 96]
                 records = list(pool.map(lambda j: request(client, j), batch))
                 for r in records:
                     previous[r["model"], r["id"], r["probe"]] = r

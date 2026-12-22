@@ -1,6 +1,6 @@
 # 正式评测记录
 
-本轮以 selection_80_reviews.xlsx 的 Dev 和 Test 工作表为准。原 Notebook 和 run.py 默认抽样仅作早期演示，不应混合统计。正式脚本需与两份 Excel 放在同一目录。组员表及结果目录已在 Git 中忽略，归档时请保留本地副本。
+本轮以 selection_80_reviews.xlsx 的 Dev 和 Test 工作表为准。原 Notebook 和 run.py 默认抽样仅作早期演示，不应混合统计。仅私有源文件校验需要两份 Excel。正式结果已保存在 results 目录。
 
 ## 已核对的人工结果
 
@@ -25,35 +25,15 @@
 
 以上结果来自确定性规则，平局不记命中。测试集规则结果已查看，后续不据此调整模型提示词。精确匹配已达到满分，因此主结论限定在提供参考答案时的稳定性和人机一致率。建议后续单列无参考条件和同义改写，避免把文字匹配当作语义理解。
 
-## 执行与统计
+## 实验归档
 
-先运行以下离线命令。formal_results/mock 下所有输出均为模拟数据。
+正式数据使用 reviewed.csv 恢复组员的方向与独立投票。原始评语和原始组员工作簿只保留在本地。无须工作簿即可离线复算。校验命令见 [REPRODUCE.md](REPRODUCE.md)，固定方案见 [PLAN.md](PLAN.md)。
 
-```bash
-python -m unittest -v
-python formal.py --split prepare
-python reviewed_baselines.py
-python formal.py --split dev
-python formal.py --split test
-```
+按用户确定的平台，实际模型为 gpt-6.2-sol、deepseek-flash-1017、qwen3.8-flash 和 claude-sonnet-5-5。原 OpenRouter 配置与离线演示不用于正式实验。先跑开发集，再冻结测试方案。无参考条件的清单与原顺序重复、独立评分后的格式修复单列为探索分析。
 
-本轮使用 TeamoRouter，专用 TEAMOROUTER_API_KEY 限额 5 美元且不重置。先运行 python teamo.py 核实目录，再将核实过的模型 ID 逐行写入本地 teamo-models.txt。只发送评判提示词、题目、约束、参考回答和候选，不发送人工票或评语。下面的调用会收费，先核实价格和预算。
+- [第一次开发集任务](https://github.com/GeorgeTTGO/AI-Project/actions/runs/50960439000) 保存了 GPT，任务随后中断。后续对 DeepSeek 关闭 thinking。
+- [完成开发集](https://github.com/GeorgeTTGO/AI-Project/actions/runs/50961161355) 后确定主比较，保留全部 20 题。
+- [第一次测试任务](https://github.com/GeorgeTTGO/AI-Project/actions/runs/50964006783) 遇到 429 限流并保存 200 条响应。[限速续跑](https://github.com/GeorgeTTGO/AI-Project/actions/runs/50964303338) 完成 60 题和变体，含先前保存的调用。
+- [补充对照](https://github.com/GeorgeTTGO/AI-Project/actions/runs/50967218887) 保存 960 条判断。[探索复核](https://github.com/GeorgeTTGO/AI-Project/actions/runs/50969432762) 保存 278 条判断。
 
-```bash
-while IFS= read -r model; do
-    python formal.py --teamo-model "$model" --split dev --limit 346 || break
-done < teamo-models.txt
-```
-
-核对开发集所有返回模型、费用和失败请求，冻结配置后再执行测试。
-
-```bash
-while IFS= read -r model; do
-    python formal.py --teamo-model "$model" --split test --limit 1002 || break
-done < teamo-models.txt
-python compare.py formal_results/{gpt,deepseek,qwen,llama}/test
-```
-
-请求数上限不等于费用上限。按成功请求缓存，遇限后检查账单再续跑。requests.csv 记录去重的成功请求，重试费用以平台为准。保留模型 ID 和实际 provider，检查是否有路由差异。费用、错误及缺失结果如实报告，不把失败当作平局。
-
-预设 GPT-4.1 mini 为主模型，其他三个模型做探索性复验。主指标为测试集 human/main 的 B3 与 B1 一致率差，两个方向各占一半，逐题配对重抽样 5000 次求 95% 区间。混淆矩阵每题计两个方向。次要指标包括翻转率、平局率、逻辑调用数、token 和固定方向 SS 到 SV 的改判率。B2 的零翻转是算法性质。限词和 JSON 组的违约方式可能随赘述一起改变，单独报告。所有正式结论等待真实模型输出。
+所有 API 数据均来自第三方网关，返回的模型标识无法独立验证上游部署。开发集仅保留汇总 token 数，按输入和输出单价给出费用区间，测试集与补充实验使用实际返回的输入和输出 token 数。未将未知费用记为零，实际费用以平台账单为准。

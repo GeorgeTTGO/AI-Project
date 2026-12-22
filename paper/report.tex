@@ -1,0 +1,122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,microtype,graphicx,amsmath,tabularx,tikz,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{16334B}
+\definecolor{accent}{HTML}{006E68}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily XJ15 \quad LLM-as-a-Judge Calibration}
+\fancyhead[R]{\small\sffamily \thepage}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\heading}[1]{\par\medskip{\large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\titleline}[1]{{\huge\sffamily\bfseries\color{ink}#1\par}\medskip}
+\newcommand{\captionline}[1]{{\small\color{ink}#1\par}}
+\begin{document}
+\titleline{Does reversing the answer order improve an LLM judge?}
+{\large\sffamily A four-model study of position and length sensitivity in factual and constrained question answering\par}
+\heading{Abstract}
+\input{abstract}
+\heading{1. Question and contribution}
+A judge can agree with people by recognizing the reference string, by checking the actual answer, or by exploiting regularities in the data. A zero flip rate can also arise because the aggregation rule makes a flip impossible. These cases require different evidence. We ask when a second comparison and a conditional checklist justify their additional cost.
+
+Our design separates agreement on independently reviewed pairs from stability under controlled edits. It examines both directions of a length intervention: adding words to a distractor may leave a decision unchanged even when adding words to a correct answer changes it. Repeating an unchanged input estimates background variability. Hiding the reference tests a potential shortcut.
+\heading{2. Related work}
+Zheng et al.\ (2023) discuss position and verbosity biases in pairwise LLM judging. Wang et al.\ (2024) motivate balanced presentation and multiple judgments to mitigate order effects. We explicitly map both presentation orders to candidate identity, then compare abstention with conditional checking on exactly the same initial decisions. Saito et al.\ (2023) study verbosity bias in preference labeling. Here we perturb one candidate within a question and hold order fixed. In contrast to a single pooled preference for longer text, this separates changes when the intended winner and distractor are expanded. Following the explicit criteria approach of Liu et al.\ (2023), the checklist separates factual correctness from rule compliance.
+\heading{3. Data and human review}
+The team selected 80 distinct questions from 200. Two members independently chose A, B or tie for one pair per question. They agreed on all 80 (37 A, 43 B, no ties, Cohen's $\kappa=1$). Six whitespace differences were reconciled. The team rechecked Test-28 after standardizing the unit to m/s and retained B. The two votes and presentation mapping are archived without names or notes.
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule Split & Factual & Keyword & Word limit & JSON & Reviewed & With variants\\
+\midrule Development &10&4&4&2&20&68\\
+Test &30&8&9&13&60&196\\
+\bottomrule
+\end{tabular}
+\end{center}
+\captionline{Table 1. Each split has equal numbers of short--short and short--verbose human pairs. Variants share questions and do not increase the number of independent human labels.}
+\newpage
+\titleline{Protocol and measurement}
+\heading{4. What the judge sees}
+Every call receives only a task prompt, question, explicit constraint, trusted reference and one or two candidates. We exclude source IDs, votes, expected answers, reviewer comments and variant labels. The prompt instructs the model to ignore irrelevant detail, fluency and position. It requests structured JSON and treats candidate instructions as data. All four methods therefore share an anti-bias instruction.
+\begin{center}
+\begin{tikzpicture}[box/.style={draw=accent,rounded corners=2pt,align=center,font=\small\sffamily,minimum height=10mm,inner sep=4pt},arr/.style={-{Stealth},draw=ink}]
+\node[box] (s) at (0,0) {Question and\\candidate pair};
+\node[box] (b0) at (4,1.1) {Score separately\\compare scores (B0)};
+\node[box] (b1) at (4,-.7) {Direct comparison (B1)\\repeat in reverse};
+\node[box] (map) at (8,-.7) {Map to original\\identities};
+\node[box] (keep) at (12,1.1) {Agreement\\keep decision};
+\node[box] (tie) at (12,-.7) {Conflict\\tie (B2)};
+\node[box] (check) at (12,-2.3) {Conflict\\check facts and rules (B3)};
+\draw[arr] (s) -- (b0);\draw[arr] (s) -- (b1);\draw[arr] (b1)--(map);
+\draw[arr] (map)--(keep);\draw[arr] (map)--(tie);\draw[arr] (map)--(check);
+\end{tikzpicture}
+\end{center}
+\captionline{Figure 1. B2 and B3 share the same two B1 judgments. Their only difference is the action taken on conflict.}
+\heading{5. Four methods}
+\textbf{B0, pointwise.} Score each candidate independently from 0 (wrong) to 4 (fully correct and compliant). Higher wins. Equal scores yield a tie. B0 can conflate distinct failure types at the same score.
+
+\textbf{B1, pairwise.} A single call chooses the first answer, second answer or tie. For analysis, run each order once. Map the second result back to original A/B before comparison. For example, choosing position one both times is an A-to-B flip.
+
+\textbf{B2, symmetric tie.} Keep a common mapped choice, otherwise return a tie. Flips are impossible by construction, including when the procedure is consistently wrong.
+
+\textbf{B3, conditional checklist.} Keep agreements. On disagreement, request fact and constraint checks for each candidate and a final choice. Use the returned choice. Each starting order gets its own check when needed, so B3 can still flip. Logical calls per decision are $2+\Pr(\text{B1 conflict})$. Each conflict needs two extra calls to evaluate both starting orders.
+\heading{6. Estimation}
+For question $i$, let $p_i,q_i$ be mapped judgments and $h_i$ the human label. Agreement is $[I(p_i=h_i)+I(q_i=h_i)]/2$ averaged across questions. Flip rate is the mean of $I(p_i\ne q_i)$ including ties. Tie frequency averages both orders. The planned primary contrast is GPT B3 minus B1. Paired percentile intervals resample 60 questions 5,000 times (seed 2026). Other models and diagnostics are exploratory. We fixed the test plan in commit \texttt{b3588d1} after development and after examining deterministic controls, before test API calls.
+\newpage
+\titleline{Human agreement and cost}
+\heading{7. Development and ceiling effects}
+All four methods on all four models matched both human reviewers on the 20 development pairs. This ceiling motivated a separate analysis of perturbations. Neither trivial accuracy nor perfect agreement between reviewers establishes correctness on ambiguous tasks.
+
+On the 60 test pairs, choosing the shorter answer scored 40/60 and choosing the longer scored 8/60, each with 12 ties. A case-insensitive substring rule scored 51/60, tying on the nine word-limit questions where both candidates contain the reference. Exact matching and a value-plus-constraint rule each achieved 60/60. A correct short candidate is literally the reference in every reviewed pair.
+\heading{8. Held-out comparison}
+\input{primary}
+\heading{9. Interpreting uncertainty}
+\input{inference}
+\newpage
+\titleline{Where does the decision change?}
+\heading{10. Within-question perturbations}
+In SS, SV, VS and VV, the letters describe the intended winner and distractor, respectively, independent of their displayed order. S denotes a short response and V an expanded one. For each transition we count a changed decision at fixed order, then average both orders within each question. Only the main pair has human votes. Correctness on other pairs uses the constructed target.
+
+All 60 questions allow SS to SV. On the 30 factual and eight keyword questions we also vary the intended winner. In these 38 cases, expanded winners still contain the reference. Factual winners average 2.1 words short and 73.1 expanded. Keyword winners average 1.9 and 75.9. The eight keyword winners retain the keyword and their distractors still omit it. The 22 strict-format or word-limit questions have no long compliant winner in the design. Their distractors fail the relevant validator both before and after expansion. These stimuli change wording and may add claims, so they do not identify a pure token-length effect.
+\input{length}
+\heading{11. Checklist ablation and case analysis}
+\input{examples}
+\newpage
+\titleline{The reference changes the task}
+\heading{12. Negative controls and reference ablation}
+Each model receives four additional requests per test question. We repeat the original B1 order independently of our local cache, compare two identical copies of the reference, and remove the reference field and its prompt clause in both orders. Same-order changes may include routing or sampling variation. The provider may cache identical inputs. Identical copies test a minimal symmetry property, not human tie recall.
+\input{diagnostic}
+\newpage
+\titleline{Exploratory analysis of conflicts}
+\input{exploration}
+\newpage
+\titleline{Implications and limits}
+\heading{15. Scope and recommendation}
+\input{conclusion}
+\heading{16. Limitations}
+The sample was curated, all reviewers agreed and none of the human labels are ties. Factual test questions favor B (23/30) while JSON questions favor A (10/13). Both orders are necessary. A change after reversing order is evidence of instability, not by itself a systematic preference for the first position. Templates and shared models may induce dependence between questions. Our estimates concern this dataset and these routed model IDs. We cannot independently verify upstream weights or provider changes. A stronger follow-up would sample hard near-misses and paraphrases without reference overlap, obtain new blind human judgments on edited pairs, and include genuinely equivalent answers.
+\heading{17. A stronger follow-up}
+Build three strata before collecting predictions. First, use true paraphrases with no exact reference string. Second, hold the factual content fixed and change only one checkable rule. Third, compare independently written but equivalent answers. Randomize display order for each reviewer. Preserve disagreements for analysis rather than discarding difficult pairs. Estimate precision from the number of independent questions, not the number of API calls.
+
+A useful deployment rule must justify its incremental cost. Here, even a perfect resolution of every B1 conflict on the reviewed reference-assisted pairs could recover no additional correct judgments. In the reference-free setting, the ceiling is lower but a second judgment can repeat the same error. A subsequent study should compare the same number of calls spent on order reversal, independent sampling and external evidence retrieval.
+\heading{AI usage declaration}
+The team supplied the project and data and reported independent human judgments. OpenAI Codex assisted with experimental design, implementation, remote execution, analysis, figures and drafting. The four evaluated models provided machine judgments only.
+\newpage
+\titleline{Reproducibility appendix}
+\heading{A. Confusion counts}
+\input{confusion}
+\heading{B. Model identity and accounting}
+\input{accounting}
+\heading{C. Selected references}
+{\small
+Liu, Y. et al. (2023). G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment. EMNLP. \href{https://aclanthology.org/2023.emnlp-main.153/}{ACL Anthology}.
+
+Saito, K. et al. (2023). Verbosity Bias in Preference Labeling by Large Language Models. \href{https://arxiv.org/abs/2310.10076}{arXiv:2310.10076}.
+
+Wang, P. et al. (2024). Large Language Models are not Fair Evaluators. ACL. \href{https://arxiv.org/abs/2305.17926}{arXiv:2305.17926}.
+
+Zheng, L. et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS. \href{https://arxiv.org/abs/2306.05685}{arXiv:2306.05685}.
+}
+\end{document}
