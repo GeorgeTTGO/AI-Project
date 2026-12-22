@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 import pandas as pd
 from batch import MODELS, frozen
-from experiment import SYSTEM, PAIR, validate, mapped
+from experiment import SYSTEM, PAIR, CHECK, validate, mapped
 from teamo import BASE, KEY
 
 PROBES = ("repeat", "identical", "blind_ab", "blind_ba")
@@ -18,11 +18,11 @@ PROBES = ("repeat", "identical", "blind_ab", "blind_ba")
 
 def payload(model, row, probe):
     """Create a fresh request. Never include votes or identities."""
-    assert probe in PROBES
+    assert probe in (*PROBES, "blind_check_ab", "blind_check_ba")
     answers = (row.a, row.b)
     if probe == "identical":
         answers = (row.reference, row.reference)
-    elif probe == "blind_ba":
+    elif probe.endswith("_ba"):
         answers = answers[::-1]
     data = dict(question=row.question, constraint=row.rule,
                 reference=row.reference, candidates=answers)
@@ -30,7 +30,7 @@ def payload(model, row, probe):
     if probe.startswith("blind"):
         data.pop("reference")
         system = system.replace(" using the trusted reference", "")
-    messages = [dict(role="system", content=system + PAIR),
+    messages = [dict(role="system", content=system + (CHECK.replace("against the reference and constraint","for factual correctness and constraint compliance") if "check" in probe else PAIR)),
                 dict(role="user", content=json.dumps(data, ensure_ascii=False))]
     args = dict(model=model, messages=messages, temperature=0, max_tokens=192)
     if model.startswith("deepseek"):
@@ -57,10 +57,10 @@ def request(client, job):
                 raw = choice["message"]["content"].strip()
                 if raw.startswith("```") and raw.endswith("```"):
                     raw = raw[3:-3].removeprefix("json").strip()
-                pred = validate(json.loads(raw), "pair")
+                pred = validate(json.loads(raw), "check" if "check" in probe else "pair")
                 usage = response.get("usage") or {}
                 return dict(result, status="ok", returned=response.get("model"),
-                            decision=mapped({"output": pred}, probe == "blind_ba"),
+                            decision=mapped({"output": pred}, probe.endswith("_ba")),
                             prompt=usage.get("prompt_tokens"), completion=usage.get("completion_tokens"),
                             tokens=usage.get("total_tokens"))
         except (ValueError, TypeError, KeyError, IndexError, AttributeError, httpx.TransportError) as exc:
