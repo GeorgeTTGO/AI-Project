@@ -1,0 +1,5 @@
+model,successes,attempts,tokens,est_usd,over_192
+claude-sonnet-5-5,420,427,348558,0.676333944,280
+deepseek-flash-1017,420,420,83822,0.02298111,0
+gpt-6.2-sol,420,420,96163,0.04797408,6
+qwen3.8-flash,420,455,389976,0.061396912,337

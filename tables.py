@@ -86,7 +86,7 @@ def render():
         table(
             ["Model", *METHODS],
             confusion,
-            "Table 6. For each method, the first triple counts A, B and tie predictions on human A. The second counts them on human B. Both directions contribute, hence 48 A and 72 B. All human tie rows are zero.",
+            "Table 9. For each method, the first triple counts A, B and tie predictions on human A. The second counts them on human B. Both directions contribute, hence 48 A and 72 B. All human tie rows are zero.",
             "footnotesize",
         ),
     )
@@ -192,7 +192,7 @@ def render():
         table(
             ["Model", "Dev", "Test", "Input", "Output", "Rates", r"Test \$"],
             rows,
-            "Table 7. Dev and Test count distinct saved core calls. Token totals and estimates are for Test only. Rates are listed USD per million input/output tokens. Probes and failed attempts are excluded.",
+            "Table 10. Dev and Test count distinct saved core calls. Token totals and estimates are for Test only. Rates are listed USD per million input/output tokens. Probes and failed attempts are excluded.",
             "footnotesize",
         )
         + "\n"

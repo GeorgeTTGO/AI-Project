@@ -1,0 +1,34 @@
+\titleline{What does the extra call buy?}
+\heading{15. Matched decisions without references}
+After seeing the base study we froze three exploratory comparisons in commit \texttt{6340187}. A shuffled run collected 1,680 judgments. It included both orders of each human test pair with and without one instruction ($60\times4\times2\times2=960$), plus the three remaining factual variants under the standard prompt ($30\times3\times4\times2=720$). Every question, answer and vote remained fixed.
+
+Let $x$ and $y$ denote the initial and reversed votes from round I, mapped to candidate identities. Let $z$ denote the same starting order repeated under the identical prompt in round II. Repeat + tie keeps $x$ only when $x=z$. Swap + tie uses $x=y$. On $x\ne y$, Plain third uses $z$, Majority takes the majority of $x,y,z$ or ties on a three-way split, and B3 uses a checklist in the starting order. All three retain $x$ when $x=y$. Each requires $480\times 2+38=998$ logical calls across both starting orders, with different token costs.
+\input{matched}
+\input{matchednote}
+\heading{16. Can we reproduce a reversal?}
+\input{repeatnote}
+\newpage
+\titleline{Which answer gets the extra words?}
+\heading{17. Matched templates on 30 factual questions}
+For every question, replacing the short answer inside each long response with a common placeholder produced identical surrounding text for both candidates. The expansion added the same number of whitespace-delimited words to each candidate within question (mean 71). Thus SV and VS hold total word count constant and change who receives the additional text. Changing this text may also change emphasis, relevance or truth. The comparison cannot identify a universal effect of token count.
+\input{factor}
+\input{factornote}
+\heading{18. Three planned follow-up contrasts}
+\begin{center}
+\includegraphics[width=.99\linewidth]{contrasts.pdf}
+\end{center}
+\captionline{Figure 4. Positive values favor the checklist, retaining the instruction or expanding the winner. Thin lines are pointwise 95\% paired percentile intervals. Thick lines span the four leave-one-model-out estimates. The first two rows use human votes ($n=60$), the third uses constructed targets ($n=30$).}
+Average both orders and four fixed judges within question. Resample complete questions 10,000 times (seed 20261222). For paired differences $d_i$, the two-sided test counts sign assignments with $|\sum s_i d_i|\geq|\sum d_i|$, $s_i\in\{-1,1\}$. The test assumes independent, sign-symmetric differences under the null. We use the exact distribution and adjust the three tests by Holm's method. The sample is curated, so these statistics describe sensitivity under the stated assumptions.
+\input{infernote}
+\newpage
+\input{robustness}
+\titleline{Should a different judge break the tie?}
+\heading{20. Offline policy comparison}
+A checklist cannot fix a mistake that never reaches review. We therefore tested a second way to detect conflicts. Using only the saved direct judgments, take three distinct judges $i,j,k$. Start with $i$. Keep an agreement between the first two votes, including a tie. On disagreement, use the third vote alone. Each judge sees only the original question, constraint and candidates.
+
+\textbf{SwapPeer} uses $i$ in both orders, then $j$ in the starting order if needed. This preserves the B3 gate and changes the reviewer. \textbf{PeerSame} starts with $i$ and $j$ in the same order, then $k$ if needed. \textbf{PeerSwap} reverses the order only for $j$. Comparing these last two policies isolates the order change within an otherwise identical routing rule.
+
+We evaluate all 24 ordered triples uniformly on each question and starting order. Model weights never depend on human labels. Each route stays fixed during reversal and expansion. The averages estimate a uniformly randomized policy. The results are exploratory replays of two runs on the same questions. They do not represent 24 independent samples or an additional held-out test.
+\input{routes}
+\input{routenote}
+\newpage

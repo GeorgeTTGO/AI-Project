@@ -351,6 +351,159 @@ end(
     "results/protocols.csv  •  Reused calls count toward each method. Estimates exclude failed requests.",
 )
 
+
+def extra(name):
+    return get("extension/" + name)
+
+
+start(
+    "Does a checklist beat an ordinary third vote?",
+    "Without a reference, all three policies review the same 38 disputed orders out of 480.",
+)
+eq = extra("equal_calls").query("model=='All'").set_index("method")
+table(
+    [["Decision rule", "Agreement", "Flip", "Hits / 38", "Calls", "Tokens"]]
+    + [
+        [
+            label,
+            pct(eq.loc[m].agreement),
+            pct(eq.loc[m].flip),
+            int(eq.loc[m].conflict_hits),
+            f"{eq.loc[m].calls:.3f}",
+            int(round(eq.loc[m].tokens)),
+        ]
+        for m, label in [
+            ("B1", "Direct"),
+            ("B2", "Swap + tie"),
+            ("Plain", "Plain third"),
+            ("Majority", "Majority"),
+            ("B3", "Checklist"),
+        ]
+    ],
+    [202, 159, 120, 140, 128, 125],
+)
+end(
+    "18 of 37 direct errors had agreeing votes. Even perfect conflict review would stop at 96.25%.",
+    "Logical calls and tokens per decision  •  The ordinary vote came from a later round  •  results/extension/equal_calls.csv",
+)
+
+start(
+    "Agreement can hide a shared error",
+    "Test-27   /   Appointment date of a vice chancellor   /   Both reviewers chose B",
+)
+lines(
+    [
+        ("A", "25 September 1987"),
+        ("B", "25 September 1989"),
+        (
+            "Without reference",
+            "In round I, GPT, Qwen and Claude chose A in both orders.",
+        ),
+        ("With reference", "All four judges chose B in both orders."),
+    ]
+)
+end(
+    "The checklist never ran for these three judges. Reversal cannot flag a stable mistake.",
+    "Agreement is measured against the two votes. Dates are shown as supplied in the dataset.  •  factual_013",
+)
+
+start(
+    "Do the same decisions flip twice?",
+    "Two rounds of direct judging without a reference, with identical prompts and both orders.",
+)
+rep = extra("order_replication").set_index("model")
+table(
+    [["Judge", "Round I", "Round II", "Both", "Same direction"]]
+    + [
+        [
+            LABELS.get(m, m),
+            *[
+                int(rep.loc[m, k])
+                for k in ["first", "second", "recurrent", "replicated"]
+            ],
+        ]
+        for m in [*MODELS, "All"]
+    ],
+    [170, 150, 150, 146, 258],
+)
+end(
+    notes["replication"],
+    "Counts out of 60 pairs per judge. Same direction requires matching both mapped choices.  •  order_replication.csv",
+)
+start(
+    "Who gets the longer answer?",
+    "30 factual questions without a reference. Both candidates receive the same surrounding text when expanded.",
+)
+rates = (
+    extra("factorial")
+    .query("setting=='blind'")
+    .pivot(index="model", columns="condition", values="hit")
+)
+rates.loc["All"] = rates.mean()
+table(
+    [["Judge", "Both short", "Distractor long", "Winner long", "Both long"]]
+    + [
+        [LABELS.get(m, m), *[pct(rates.loc[m, c]) for c in ["SS", "SV", "VS", "VV"]]]
+        for m in [*MODELS, "All"]
+    ],
+    [148, 152, 214, 190, 170],
+)
+end(
+    notes["factorial"],
+    "Each column uses 60 ordered choices per judge. Only the original version has human labels.  •  factorial.csv",
+)
+
+start(
+    "Three comparisons on the frozen questions",
+    "Mean difference across four judges in percentage points. Resample whole questions, keeping both orders.",
+)
+slide.shapes.add_picture("paper/contrasts.png", Pt(53), Pt(158), width=Pt(854))
+end(
+    notes["inference"],
+    "Thin lines show 95% bootstrap intervals. Thick lines give the range after dropping one judge.  •  tests.csv",
+)
+
+start(
+    "Does one question drive the result?",
+    "Moving the expansion to the intended winner reduced its votes on 12 questions, increased them on one.",
+)
+slide.shapes.add_picture("paper/frames.png", Pt(78), Pt(158), width=Pt(803))
+end(
+    "Test-27 fell from 7/8 votes to 0/8. Without it, the mean decline is still 11.21 points.",
+    "Three distinct templates  •  All show a decline. Only eight template sign assignments exist, giving p = 0.25.",
+)
+
+start(
+    "What if a different judge reviews the pair?",
+    "Offline replay of all 24 ordered triples, weighted equally. No model sees another vote.",
+)
+routes = extra("routes").set_index(["round", "method"])
+table(
+    [["Policy", "Agree I", "Agree II", "Flip I", "Flip II", "Calls II"]]
+    + [
+        [
+            m,
+            pct(routes.loc["B1", m].hit),
+            pct(routes.loc["Fresh", m].hit),
+            pct(routes.loc["B1", m].flip),
+            pct(routes.loc["Fresh", m].flip),
+            f"{routes.loc['Fresh',m].calls:.3f}",
+        ]
+        for m in ["Direct", "SwapPeer", "PeerSame", "PeerSwap"]
+    ],
+    [189, 145, 145, 125, 125, 145],
+)
+text(
+    44,
+    413,
+    860,
+    "SwapPeer changes the reviewer only. PeerSame and PeerSwap use two different initial judges.",
+    14,
+)
+end(
+    notes["routing"],
+    "PeerSwap reverses the second judge’s order. I and II are rounds on the same 60 human pairs.  •  routes.csv",
+)
 start(
     "What the evidence supports",
     "The result applies to these questions, prompts and TeamoRouter deployment IDs.",

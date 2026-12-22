@@ -1,0 +1,13 @@
+contrast,excluded,estimate
+Checklist minus plain,gpt-6.2-sol,0.002777777777777778
+Checklist minus plain,deepseek-flash-1017,0.0027777777777777775
+Checklist minus plain,qwen3.8-flash,-0.0027777777777777775
+Checklist minus plain,claude-sonnet-5-5,0.005555555555555556
+Instruction minus neutral,gpt-6.2-sol,-0.0027777777777777775
+Instruction minus neutral,deepseek-flash-1017,-0.005555555555555556
+Instruction minus neutral,qwen3.8-flash,0.0
+Instruction minus neutral,claude-sonnet-5-5,-0.016666666666666666
+VS minus SV,gpt-6.2-sol,-0.1388888888888889
+VS minus SV,deepseek-flash-1017,-0.08888888888888889
+VS minus SV,qwen3.8-flash,-0.1722222222222222
+VS minus SV,claude-sonnet-5-5,-0.15

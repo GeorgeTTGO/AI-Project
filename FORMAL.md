@@ -37,3 +37,9 @@
 - [补充对照](https://github.com/GeorgeTTGO/AI-Project/actions/runs/50967218887) 保存 960 条判断。[探索复核](https://github.com/GeorgeTTGO/AI-Project/actions/runs/50969432762) 保存 278 条判断。
 
 所有 API 数据均来自第三方网关，返回的模型标识无法独立验证上游部署。开发集仅保留汇总 token 数，按输入和输出单价给出费用区间，测试集与补充实验使用实际返回的输入和输出 token 数。未将未知费用记为零，实际费用以平台账单为准。
+
+## 冻结数据后的补充实验
+
+[新增任务](https://github.com/GeorgeTTGO/AI-Project/actions/runs/50999870000) 在 6340187 固定方案后启动，52bd61a 保存 1,680 条有效判断。每个模型 420 条，均未发出人工标注、评语或参考答案。账本按成功调用计 918,519 个 token，新增估算约 0.81 美元。其中 623 条响应报告 completion token 超过 192，未截断计数。各模型的重试和超限情况见 [usage.csv](results/extension/usage.csv)。
+
+DeepSeek 请求始终为 deepseek-flash-1017。网关首轮返回 deepseek-v4.1-flash-1017，补充轮全部返回 deepseek-v4-1-flash-261017。不同标识可能涉及服务配置差异，无法核实两轮上游完全相同。长度主对照和提示词消融均在补充轮内完成。清单与普通第三票的比较涉及两轮，另列同轮原序对照。按模型剔除、按模板剔除、跨轮复现和多模型复核为辅助分析。

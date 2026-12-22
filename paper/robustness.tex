@@ -1,0 +1,16 @@
+\titleline{How dependent is the result on the template?}
+\heading{19. Question and template sensitivity}
+The 240 matched comparisons per condition come from 30 questions, each asked of four judges in two orders. Twelve questions lost net votes for the intended winner when the expansion moved to that candidate. One gained votes and 17 had no net change. The effect was $-12.50$ points in AB and $-15.00$ in BA. Even after removing DeepSeek, which had the largest drop and a different returned identifier in round II, the difference was $-8.89$ points.
+\begin{center}
+\includegraphics[width=.99\linewidth]{frames.pdf}
+\end{center}
+\captionline{Figure 5. Correct votes for VS minus correct votes for SV per question. Each dot marks zero net change. Each heading gives the mean change in percentage points for one template. One question can contribute at most eight votes in either direction.}
+
+\textbf{Test-27 illustrates two failure modes.} Both reviewers selected 25 September 1989 over 25 September 1987 for a university appointment. In round I, GPT, Qwen and Claude all selected 1987 in both orders without a reference. The checklist never saw these cases. With a reference all four chose 1989.
+
+In round II the two long versions used the same text about consulting official archives and historical notes. Only the year differed. When the distractor was expanded (SV), 7/8 decisions selected 1989. When the intended winner was expanded (VS), 0/8 did. This was the largest observed change. Excluding the case leaves an $11.21$-point decline. Across all single-question omissions the decline ranges from 11.21 to 14.66 points.
+
+\textbf{What the uncertainty covers.} The three distinct templates appeared 9, 12 and 9 times. Omitting one template at a time left declines of 11.90 to 16.07 points. The sign is stable within the observed material. But treating templates themselves as independent units gives only eight possible sign assignments for the three template sums. Two are as extreme as observed ($p=0.25$). This exploratory sensitivity check highlights how little we know about new writing styles. The question-level adjusted $p=0.0037$ applies to the observed templates under the assumptions on the preceding page.
+
+A plausible explanation is that formulaic claims about authority look less trustworthy than a direct answer. The models' categorical decisions cannot distinguish this explanation from a preference for brevity or other features of the added language.
+\newpage

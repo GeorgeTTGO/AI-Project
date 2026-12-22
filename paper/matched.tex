@@ -1,0 +1,16 @@
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Method & Agree & Flip & Cover & Decided & Hits & Calls & Tokens & \$/1k \\
+\midrule
+Direct & 92.29 & 7.92 & 98.33 & 93.86 & 19 & 1.000 & 494 & 0.372 \\
+Repeat + tie & 90.83 & 9.58 & 95.00 & 95.61 & 16 & 2.000 & 983 & 0.746 \\
+Swap + tie & 88.33 & 0.00 & 91.25 & 96.80 & 0 & 2.000 & 988 & 0.744 \\
+Plain third & 93.75 & 3.33 & 99.17 & 94.54 & 26 & 2.079 & 1030 & 0.785 \\
+Majority & 93.75 & 3.33 & 99.17 & 94.54 & 26 & 2.079 & 1030 & 0.785 \\
+Checklist & 93.96 & 3.33 & 98.75 & 95.15 & 27 & 2.079 & 1053 & 0.835 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\captionline{Table 6. Reference-free results on 480 starting orders. Agree, Flip, Cover and Decided are percentages. Cover excludes ties. Decided measures agreement among non-ties. Hits counts correct choices on the 38 disputed orders. Usage per decision includes all logical calls.}

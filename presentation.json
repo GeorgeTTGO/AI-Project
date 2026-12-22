@@ -1,14 +1,52 @@
 {
- "headline":"On the reviewed questions, a second call doubled cost without changing a single B1 decision.",
- "main":"B1, B2 and B3 tied on all four models. Every B0 miss was a tie on a JSON question.",
- "expansion":"Both nonzero cells come from Test-34. They are two contrasts on the same question.",
- "check":"Both DeepSeek conflicts were correct versus tie. B2 discarded correct votes. B3 recovered them.",
- "case_title":"A correct fact can still violate the format",
- "case_sub":"Test-37  /  Human-reviewed pair  /  A single JSON object with the key answer is required.",
- "case":[["Answer A","{\"answer\": \"Hannah\"}"],["Answer B","Hannah"],["Separate scores","Claude and DeepSeek assigned both answers 4 out of 4."],["Direct comparison","Both chose A in both orders, matching the two reviewers."]],
- "case_end":"A post hoc rule check resolved all five B0 misses. It still needs validation on new questions.",
- "case_src":"results/repair.csv  •  Four Claude misses and one DeepSeek miss, including this shared case.",
- "blind":"Removing the reference lowered agreement by 2.5 to 14.2 percentage points.",
- "cost":"B3 used exactly two calls on every reviewed question. No checklist was triggered there.",
- "takeaways":[["Start with B1","One call matched all 60 reference-assisted human judgments."],["Audit conflicts","Check the disputed fact or rule before defaulting to a tie."],["Check constraints","Validate JSON structure separately when independent scores tie."],["Limit the claim","Two disputed edits cannot establish a general reduction in bias."]]
+  "headline": "With references, a second call doubled the call count without improving agreement.",
+  "main": "B1, B2 and B3 tied on all four models. Every B0 miss was a tie on a JSON question.",
+  "expansion": "Both nonzero cells come from Test-34. They are two contrasts on the same question.",
+  "check": "Both DeepSeek conflicts were correct versus tie. B2 discarded correct votes. B3 recovered them.",
+  "case_title": "A correct fact can still violate the format",
+  "case_sub": "Test-37  /  Human-reviewed pair  /  A single JSON object with the key answer is required.",
+  "case": [
+    [
+      "Answer A",
+      "{\"answer\": \"Hannah\"}"
+    ],
+    [
+      "Answer B",
+      "Hannah"
+    ],
+    [
+      "Separate scores",
+      "Claude and DeepSeek assigned both answers 4 out of 4."
+    ],
+    [
+      "Direct comparison",
+      "Both chose A in both orders, matching the two reviewers."
+    ]
+  ],
+  "case_end": "A post hoc rule check resolved all five B0 misses. It still needs validation on new questions.",
+  "case_src": "results/repair.csv  •  Four Claude misses and one DeepSeek miss, including this shared case.",
+  "blind": "Removing the reference lowered agreement by 2.5 to 14.2 percentage points.",
+  "cost": "B3 used exactly two calls on every reviewed question. No checklist was triggered there.",
+  "takeaways": [
+    [
+      "With references",
+      "One direct vote matched both reviewers on all 60 test pairs."
+    ],
+    [
+      "Without references",
+      "A checklist beat ordinary rejudgment by one vote in 480."
+    ],
+    [
+      "Order",
+      "Eight pairs flipped twice. Two matching votes can still be wrong."
+    ],
+    [
+      "Expansion",
+      "35 of 37 switches favored the newly shorter answer."
+    ]
+  ],
+  "replication": "Only seven of the first 19 flips recurred in the same direction. DeepSeek’s returned ID changed.",
+  "factorial": "Moving the same expansion to the intended winner reduced its selection rate by 13.75 points.",
+  "inference": "All four judges showed a decline. Excluding DeepSeek leaves an 8.89-point decline.",
+  "routing": "PeerSwap led on average agreement. SwapPeer had fewer flips. GPT alone reached 97.5% twice."
 }

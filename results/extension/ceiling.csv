@@ -1,0 +1,6 @@
+model,errors,outside_gate,inside_gate,oracle
+All,37,18,19,0.9625
+claude-sonnet-5-5,4,2,2,0.9833333333333333
+deepseek-flash-1017,17,6,11,0.95
+gpt-6.2-sol,3,2,1,0.9833333333333333
+qwen3.8-flash,13,8,5,0.9333333333333333

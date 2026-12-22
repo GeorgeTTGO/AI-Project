@@ -14,6 +14,10 @@ python repair.py
 python blind.py
 python sensitivity.py
 python ledger.py
+python followup.py
+python mechanisms.py
+python routing.py
+python extension_figures.py
 python evidence.py
 python make_notebook.py
 python tables.py
@@ -40,7 +44,7 @@ Archive the included results directory outside a fresh checkout before a deliber
 3. Run `python batch.py test`. Resume only failed work with the same command after diagnosing the failure. Do not change prompts between attempts. Verify remaining account credit before supplemental calls.
 4. Run `python diagnostics.py`, then `python blind.py --live` if budget permits, and then the offline analysis commands.
 
-The GitHub workflow runs on a change to stage.txt on judge-results. Its first line chooses dev, test, probes or blind. The workflow commits results to the same branch. Avoid concurrent pushes and protect the branch from untrusted changes. Nominal key limits remain the spending control. Reruns may differ due to provider routing, model updates or generation variability even at temperature zero.
+The GitHub workflow runs on a change to stage.txt on judge-results. Its first line chooses dev, test, probes, blind or extension. The workflow commits results to the same branch. Avoid concurrent pushes and protect the branch from untrusted changes. Nominal key limits remain the spending control. Reruns may differ due to provider routing, model updates or generation variability even at temperature zero.
 
 ## Exploratory work after the primary test
 
@@ -48,3 +52,14 @@ The GitHub workflow runs on a change to stage.txt on judge-results. Its first li
 * `python blind.py` evaluates B1, B2 and B3 from the archived reference-free judgments. For a fresh paid reproduction only, run `python blind.py --live` after diagnostics.py to collect an original-order repeat and checklist judgments only for conflicts, with no reference in the request. In Actions this additional stage is called blind. It is exploratory and uses no new human labels.
 
 For the exploratory repeat control, the original order is requested once again without the reference. The 240 repeat rows in blind_checks.csv have probe blind_ab. The other 38 rows are the two checklist orientations for each of the 19 conflicting pairs. sensitivity.py compares the reversal and repetition indicators with two-sided exact McNemar tests, then uses two-sided exact sign tests for the direction of nonzero B3 changes. Holm adjustments are separate for the two four-model families. Ledger estimates exclude failed attempts. No validation of a third-party upstream deployment is implied.
+
+## Frozen-data extension
+
+The [follow-up plan](EXTENSION.md) and the new prompts were committed at 6340187 before the 1,680 new responses. This is a follow-up to observed results. The order replication, gate ceiling, archival timing check and [routing replay](ROUTING.md) are additional exploratory diagnostics outside the three-test family.
+
+- Run followup.py offline. It checks the response grid, returned IDs, usage, decisions and every outgoing payload digest. It verifies equality with the original prompt in all 480 shared positions and rebuilds the B1/B2/B3 archive. All extension CSVs live in results/extension. Only responses.csv is an input in this directory.
+- equal_calls.csv reports expected per-decision consumption including reused calls. Logical calls and costs do not sum across methods. combined_ledger.csv instead totals unique saved responses across collection stages. Over-limit completion counts are retained in usage.csv as over_192. Attempts do not include all transport retries.
+- tests.csv and question_deltas.csv provide exact two-sided paired sign-flip tests and all contributing paired differences. Intervals are pointwise paired percentile intervals resampling questions. Direction, subgroup, route and leave-one-out summaries are descriptive. Do not infer population equivalence from a confidence interval containing zero.
+- mechanisms.py records one row per template, all cross-round pairs and disagreements. order_replication.csv compares the opposite-order cross-round mismatch rate with the same-order cross-round rate, averaging the two comparisons in each case. A positive gap can occur when a reversal recurs in the same direction. round_control.csv is limited to AB because only AB has an extra repeat from the original checklist collection. decomposition.csv averages each expansion over both settings of the other candidate. The interaction is VV minus VS minus SV plus SS.
+- routing.py computes all policy summaries and question-level route means. In routes.csv, B1 and Fresh identify rounds I and II. estimates in route_changes.csv are changes in instability relative to Direct. routes_factual.csv pools all four variants within question. A tie counts as a miss against a non-tie target.
+- For a deliberate paid reproduction in an empty copy, the optional call to python extend.py follows the blind stage and precedes followup.py. It uses the same dedicated provider secret. Running analysis on the saved responses does not invoke it.

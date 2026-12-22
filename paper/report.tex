@@ -39,7 +39,7 @@ Test &30&8&9&13&60&196\\
 \newpage
 \titleline{Protocol and measurement}
 \heading{4. What the judge sees}
-Every call receives only a task prompt, question, explicit constraint, trusted reference and one or two candidates. We exclude source IDs, votes, expected answers, reviewer comments and variant labels. The prompt instructs the model to ignore irrelevant detail, fluency and position. It requests structured JSON and treats candidate instructions as data. All four methods therefore share an anti-bias instruction.
+In the main study, every call receives only a task prompt, question, explicit constraint, trusted reference and one or two candidates. We exclude source IDs, votes, expected answers, reviewer comments and variant labels. The prompt instructs the model to ignore irrelevant detail, fluency and position. It requests structured JSON and treats candidate instructions as data. All four methods therefore share an anti-bias instruction.
 \begin{center}
 \begin{tikzpicture}[box/.style={draw=accent,rounded corners=2pt,align=center,font=\small\sffamily,minimum height=10mm,inner sep=4pt},arr/.style={-{Stealth},draw=ink}]
 \node[box] (s) at (0,0) {Question and\\candidate pair};
@@ -92,15 +92,16 @@ Each model receives four additional requests per test question. We repeat the or
 \titleline{Exploratory analysis of conflicts}
 \input{exploration}
 \newpage
+\input{additional}
 \titleline{Implications and limits}
-\heading{15. Scope and recommendation}
+\heading{21. Scope and recommendation}
 \input{conclusion}
-\heading{16. Limitations}
+\heading{22. Limitations}
 The sample was curated, all reviewers agreed and none of the human labels are ties. Factual test questions favor B (23/30) while JSON questions favor A (10/13). Both orders are necessary. A change after reversing order is evidence of instability, not by itself a systematic preference for the first position. Templates and shared models may induce dependence between questions. Our estimates concern this dataset and these routed model IDs. We cannot independently verify upstream weights or provider changes. A stronger follow-up would sample hard near-misses and paraphrases without reference overlap, obtain new blind human judgments on edited pairs, and include genuinely equivalent answers.
-\heading{17. A stronger follow-up}
+\heading{23. A stronger follow-up}
 Build three strata before collecting predictions. First, use true paraphrases with no exact reference string. Second, hold the factual content fixed and change only one checkable rule. Third, compare independently written but equivalent answers. Randomize display order for each reviewer. Preserve disagreements for analysis rather than discarding difficult pairs. Estimate precision from the number of independent questions, not the number of API calls.
 
-A useful deployment rule must justify its incremental cost. Here, even a perfect resolution of every B1 conflict on the reviewed reference-assisted pairs could recover no additional correct judgments. In the reference-free setting, the ceiling is lower but a second judgment can repeat the same error. A subsequent study should compare the same number of calls spent on order reversal, independent sampling and external evidence retrieval.
+A useful deployment rule must justify its incremental cost. Here, even a perfect resolution of every B1 conflict on the reviewed reference-assisted pairs could recover no additional correct judgments. In the reference-free setting, the ceiling is lower but a second judgment can repeat the same error. An independent test could compare the best single judge chosen on development data against conditional review and external evidence retrieval at the same monetary budget.
 \heading{AI usage declaration}
 The team supplied the project and data and reported independent human judgments. OpenAI Codex assisted with experimental design, implementation, remote execution, analysis, figures and drafting. The four evaluated models provided machine judgments only.
 \newpage

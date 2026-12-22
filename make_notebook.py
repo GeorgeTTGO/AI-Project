@@ -16,7 +16,7 @@ def code(text):
 
 
 note("""# 换序和扩写会影响 LLM 裁判吗？
-读取四个模型的保存结果。全程离线，所有比例均按题计算。""")
+读取四个模型的保存结果。全程离线，两个顺序都计入结果，统计检验按题配对。""")
 code("""
 from pathlib import Path
 import numpy as np
@@ -146,11 +146,73 @@ code("""
 costs = pd.read_csv(root / 'protocols.csv').query("scope == 'primary'").copy()
 costs['usd_per_1000'] = costs.usd_est * 1000
 display(costs[['model','method','calls','tokens','usd_per_1000']].round(4))
-ledger = pd.read_csv(root / 'ledger.csv')
+ledger = pd.read_csv(root / 'extension' / 'combined_ledger.csv')
 display(ledger.groupby('stage').sum(numeric_only=True).round(4))
 """)
+note("""## 9. 同样的调用次数，哪种复核更好？
+在同一批分歧上比较普通重判、多数票和清单复核。每种方法都计入两次初判。""")
+code("""
+# 核对全部新请求，再按题重算
+from followup import run as replay_extension
+from mechanisms import investigate
+replay_extension()
+investigate()
+def extra(name):
+    return pd.read_csv(root / 'extension' / (name + '.csv'))
+
+methods = extra('equal_calls').query("model == 'All'").set_index('method')
+display(methods[['agreement','coverage','accuracy_given_decision','flip','calls','tokens','conflict_hits']].round(4))
+display(extra('ceiling').round(4))
+""")
 note(
-    "## 结论\\n有参考答案时，直接比较已达到满分。无参考时，复核对不同模型的影响不同。换序改判还可能来自重复调用的波动。"
+    """## 10. 换序改判能复现吗？
+DeepSeek 两轮返回标识不同。比较两轮中同序和反序的差异。replicated 表示两轮都改判，且改判方向一致。"""
+)
+code("""
+display(extra('order_replication').round(4))
+# 只删除一句提示，再检查同一顺序下的选择是否改变
+display(extra('stability').round(4))
+""")
+note("""## 11. 把同一段扩写放在哪边？
+30 道事实题，四个版本都隐藏参考答案。变体按构造目标计算。""")
+code("""
+audit = extra('templates')
+assert audit.template_equal.all() and (audit.added_win == audit.added_loss).all()
+rates = extra('factorial').query("setting == 'blind'")
+display(rates.pivot(index='model', columns='condition', values='hit').round(4))
+display(extra('edits').query("model == 'All' and setting == 'blind'").round(4))
+""")
+note(
+    """## 12. 差异有多确定？
+每题先平均两个顺序和四个模型。细线为按题重抽样的 95% 区间，粗线为每次去掉一个模型后的估计范围。"""
+)
+code("""
+display(Image(filename='paper/contrasts.png', width=820))
+display(extra('leave_one_out').pivot(index='excluded', columns='contrast', values='estimate').round(4))
+""")
+note("""30 题共用三套扩写模板。逐题和逐模板检验回答的问题不同。""")
+code("""
+display(Image(filename='paper/frames.png', width=820))
+display(extra('robustness').round(4))
+display(extra('template_sign').round(4))
+# 第 27 题的两种年份在各条件下获得多少票
+case = extra('cases').query("review == 'Test-27'").id.iloc[0]
+factual = extra('factual_decisions').query("id == @case and setting == 'blind'")
+display(factual.pivot(index=['model','order'], columns='condition', values='decision'))
+""")
+note(
+    """## 13. 换一个模型复核
+SwapPeer 只换复核人。PeerSame 和 PeerSwap 让两个不同模型先判，后者给第二个模型换序。分歧时交给第三个模型。"""
+)
+code("""
+# 每题平均所有模型搭配，不按测试分数挑选
+import routing
+routing.run()
+display(extra('routes')[['round','method','hit','flip','fixed','harmed','calls','low','high']].round(4))
+display(extra('route_changes').round(4))
+""")
+note(
+    "## 结论\n有参考时直接比较已满分。无参考时，清单比普通重判多答对 1 次。把扩写移到预设正确项后，命中率下降 13.75 个百分点。只有三套模板，不能推广到任意扩写。"
 )
 if __name__ == "__main__":
     book = nb.v4.new_notebook(

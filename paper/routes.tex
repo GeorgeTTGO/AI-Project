@@ -1,0 +1,19 @@
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Run & Policy & Agree & Flip & Tie & Fix & Harm & Miss & Calls & \$/1k \\
+\midrule
+I & Direct & 92.29 & 7.92 & 1.67 & 0.00 & 0.00 & 0.00 & 1.000 & 0.372 \\
+I & SwapPeer & 94.58 & 2.22 & 0.83 & 2.99 & 0.69 & 3.75 & 2.079 & 0.771 \\
+I & PeerSame & 94.86 & 4.17 & 0.28 & 3.96 & 1.39 & 2.36 & 2.104 & 0.775 \\
+I & PeerSwap & 95.14 & 3.61 & 0.28 & 4.10 & 1.25 & 2.08 & 2.110 & 0.777 \\
+\midrule
+II & Direct & 93.75 & 5.83 & 0.42 & 0.00 & 0.00 & 0.00 & 1.000 & 0.373 \\
+II & SwapPeer & 94.44 & 1.67 & 0.42 & 1.67 & 0.97 & 3.33 & 2.058 & 0.766 \\
+II & PeerSame & 94.86 & 7.50 & 0.28 & 2.71 & 1.60 & 1.94 & 2.083 & 0.764 \\
+II & PeerSwap & 95.28 & 6.11 & 0.28 & 2.92 & 1.39 & 1.67 & 2.089 & 0.770 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\captionline{Table 8. Human test pairs without references. Rates in percent. Fix and Harm count changes from wrong to right and vice versa as fractions of all ordered decisions. Miss counts wrong agreements that bypass review. Direct has no review gate. Cost uses listed rates.}
