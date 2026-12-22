@@ -92,8 +92,12 @@ def reviewed():
     return df, votes
 
 
-def run(alias, split, limit, *, teamo_model=None):
-    df, votes = reviewed()
+def run(alias, split, limit, *, teamo_model=None, frozen=False):
+    if frozen:
+        from batch import frozen as load_data, parallel
+        df, votes = load_data()
+    else:
+        df, votes = reviewed()
     ROOT.mkdir(exist_ok=True)
     votes.to_csv(ROOT / "review_map.csv", encoding="utf-8-sig")
     print(agreement(votes))
@@ -131,7 +135,7 @@ def run(alias, split, limit, *, teamo_model=None):
     out = base / split
     out.mkdir(exist_ok=True, parents=True)
     judge = Judge(cfg, base, limit)
-    results = pd.DataFrame(evaluate(df, judge))
+    results = pd.DataFrame((parallel if frozen else evaluate)(df, judge))
     title = cfg["model"] if cfg else "离线模拟，仅用于验收程序"
     report(df, votes, results, out, title)
     df[
@@ -154,7 +158,7 @@ def run(alias, split, limit, *, teamo_model=None):
     hashes = {
         str(p): hashlib.sha256(Path(p).read_bytes()).hexdigest()
         for p in [
-            BOOK,
+            "reviewed.csv" if frozen else BOOK,
             "selection_200_filled.xlsx",
             "formal.py",
             "run.py",
