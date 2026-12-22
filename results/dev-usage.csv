@@ -1,0 +1,5 @@
+model,returned,requests,attempts,tokens,est_min,est_max
+gpt-6.2-sol,gpt-6.2-sol,210,210,46622,0.014919040000000001,0.0745952
+deepseek-flash-1017,deepseek-v4.1-flash-1017,218,220,47705,0.012164775,0.0486591
+qwen3.8-flash,qwen3.8-flash,210,210,78191,0.0044725252,0.015083043899999999
+claude-sonnet-5-5,claude-sonnet-5-5,210,211,110506,0.063209432,0.31604716

@@ -35,6 +35,20 @@ def parallel(df, judge):
     def work(group):
         local = Judge(judge.cfg, judge.cache.parent, judge.limit // len(groups))
         if local.cfg:
+            # 断点只保存校验过的结构化输出和计量信息
+            partial = Path("results") / "checkpoint" / local.cfg["model"]
+            partial.mkdir(parents=True, exist_ok=True)
+            saved = partial / (group[0] + ".json")
+            if saved.exists():
+                for item in json.loads(saved.read_text()):
+                    (local.cache / (item["key"] + ".json")).write_text(json.dumps(item))
+            ask = local.ask
+            records = {}
+            def remember(*args):
+                result = ask(*args)
+                records[result["key"]] = {k:v for k,v in result.items() if k != "request"}
+                return result
+            local.ask = remember
             post = local.client.post
             def send(url, *, json):
                 body = dict(json)
@@ -44,15 +58,17 @@ def parallel(df, judge):
                 if response.is_success:
                     choice = response.json()["choices"][0]
                     if choice.get("finish_reason") == "length":
-                        raise RuntimeError("Truncated")
+                        raise httpx.ReadError("Truncated")
                 return response
             local.client.post = send
         try:
             return list(evaluate(group[1], local)), local.calls
         finally:
             if local.cfg:
+                if records:
+                    saved.write_text(json.dumps(list(records.values())))
                 local.client.close()
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(4) as pool:
         for rows, calls in pool.map(work, groups):
             judge.calls += calls
             yield from rows
@@ -64,7 +80,7 @@ if __name__ == "__main__":
     paths = []
     errors = {}
     Path("results").mkdir(exist_ok=True)
-    for model in MODELS:
+    def run_model(model):
         folder = Path("results") / model / split
         if not folder.exists():
             try:
@@ -77,11 +93,22 @@ if __name__ == "__main__":
                 elif str(exc) in ("Truncated", "Invalid judge output after retries"):
                     detail = str(exc)
                 errors[model] = detail
-                continue
+                return
             source = next(Path("formal_results").glob(f"teamo-{model}-*/{split}"))
             folder.parent.mkdir(parents=True, exist_ok=True)
             source.rename(folder)
-        paths.append(folder)
+            logs = []
+            for f in (source.parent / "cache").glob("*.json"):
+                item = json.loads(f.read_text())
+                u = item["usage"]
+                logs.append(dict(key=item["key"], prompt=u.get("prompt_tokens"),
+                                 completion=u.get("completion_tokens"), **item["output"]))
+            pd.DataFrame(logs).sort_values("key").to_csv(folder / "outputs.csv", index=False)
+            for f in (Path("results") / "checkpoint" / model).glob("*.json"):
+                f.unlink()
+        return folder
+    with ThreadPoolExecutor(4) as pool:
+        paths = list(pool.map(run_model, MODELS))
     if errors:
         Path("results/errors.json").write_text(json.dumps(errors))
         sys.exit(1)

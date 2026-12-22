@@ -99,7 +99,8 @@ def run(alias, split, limit, *, teamo_model=None, frozen=False):
     else:
         df, votes = reviewed()
     ROOT.mkdir(exist_ok=True)
-    votes.to_csv(ROOT / "review_map.csv", encoding="utf-8-sig")
+    if not frozen:
+        votes.to_csv(ROOT / "review_map.csv", encoding="utf-8-sig")
     print(agreement(votes))
     if split == "prepare":
         return
