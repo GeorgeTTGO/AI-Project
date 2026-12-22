@@ -56,9 +56,9 @@ def payload(model, row, probe):
     return args
 
 
-def request(client, job):
+def request(client, job, *, make_payload=payload):
     model, row, probe = job
-    body = payload(model, row, probe)
+    body = make_payload(model, row, probe)
     result = dict(
         model=model,
         id=row.id,

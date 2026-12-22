@@ -27,6 +27,8 @@ jobs:
             python -u diagnostics.py
           elif [ "$stage" = blind ]; then
             python -u blind.py --live
+          elif [ "$stage" = extension ]; then
+            python -u extend.py
           else
             python -u batch.py "$stage"
           fi
