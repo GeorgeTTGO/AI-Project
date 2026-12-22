@@ -1,4 +1,5 @@
 """Run a frozen split with independent question workers."""
+from pacing import send_paced
 import sys
 import json
 import httpx
@@ -54,7 +55,7 @@ def parallel(df, judge):
                 body = dict(json)
                 if body["model"].startswith("deepseek"):
                     body["thinking"] = {"type": "disabled"}
-                response = post(url, json=body)
+                response = send_paced(post, url, json=body)
                 if response.is_success:
                     choice = response.json()["choices"][0]
                     if choice.get("finish_reason") == "length":
@@ -68,7 +69,7 @@ def parallel(df, judge):
                 if records:
                     saved.write_text(json.dumps(list(records.values())))
                 local.client.close()
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(3) as pool:
         for rows, calls in pool.map(work, groups):
             judge.calls += calls
             yield from rows
@@ -107,7 +108,8 @@ if __name__ == "__main__":
             for f in (Path("results") / "checkpoint" / model).glob("*.json"):
                 f.unlink()
         return folder
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(3) as pool:
+        # 分组顺序不影响题目顺序
         paths = list(pool.map(run_model, MODELS))
     if errors:
         Path("results/errors.json").write_text(json.dumps(errors))
