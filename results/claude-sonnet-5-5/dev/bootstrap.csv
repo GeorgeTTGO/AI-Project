@@ -1,0 +1,17 @@
+split,target,method,metric,estimate,low,high
+dev,constructed,B0,agreement,1.0,1.0,1.0
+dev,constructed,B0,vs_B1,0.0,0.0,0.0
+dev,constructed,B1,agreement,1.0,1.0,1.0
+dev,constructed,B1,vs_B1,0.0,0.0,0.0
+dev,constructed,B2,agreement,1.0,1.0,1.0
+dev,constructed,B2,vs_B1,0.0,0.0,0.0
+dev,constructed,B3,agreement,1.0,1.0,1.0
+dev,constructed,B3,vs_B1,0.0,0.0,0.0
+dev,human,B0,agreement,1.0,1.0,1.0
+dev,human,B0,vs_B1,0.0,0.0,0.0
+dev,human,B1,agreement,1.0,1.0,1.0
+dev,human,B1,vs_B1,0.0,0.0,0.0
+dev,human,B2,agreement,1.0,1.0,1.0
+dev,human,B2,vs_B1,0.0,0.0,0.0
+dev,human,B3,agreement,1.0,1.0,1.0
+dev,human,B3,vs_B1,0.0,0.0,0.0
